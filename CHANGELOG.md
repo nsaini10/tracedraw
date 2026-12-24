@@ -6,6 +6,7 @@ full, row-by-row status.
 
 ## Unreleased
 
+- Opening .cdr: horizontal, vertical and parallel dimensions come in as live dimensions, their measure, units, decimals, font and colours kept, so they move as one object and read their new length when stretched; they came in as loose lines and a text.
 - `.cdr` files keep the drawing scale (Document Setup > Rulers): a drawing set to 1 m = 10000 mm opens at 1:10 with its real sizes, and is saved with its scale; it opened and was saved at 1:1.
 - Page bar: a scaled drawing's page width and height show the real size, as the objects' sizes do; they showed the printed size.
 - Publish to PDF: a page over 200 inches, which most PDF viewers cannot show, can go in at 1:10 (on at first; General > Page size).

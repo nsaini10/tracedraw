@@ -5,6 +5,15 @@ from, so that anyone can check that the format support was written
 independently. The details of each layout, and whether a file confirmed
 it, live in `docs/cdr-format.md` and in the pages of `docs/behavior/`.
 
+## Linear dimension observation
+
+Format observation, 2026-12-24: six contributor-owned version 17 drawings
+hold their linear dimensions as linked groups whose record (argument
+3000) carries the measured points, the ends of the dimension line and the
+label's middle; the lengths equal what the labels read. Read with this
+repository's inspector and a script. The drawings are not bundled; the
+tests build their own records. Details: `docs/cdr-format.md`.
+
 ## Drawing scale observation
 
 Format observation, 2026-12-24: four contributor-owned version 17

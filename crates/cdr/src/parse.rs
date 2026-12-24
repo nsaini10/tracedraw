@@ -868,6 +868,8 @@ struct Ctx<'a> {
     name_charset: u8,
     /// `stlt` style records by style id.
     styles: HashMap<u32, StyleRec>,
+    /// The drawing scale: world millimetres per page millimetre.
+    world_per_page: f64,
     /// `arrw` arrowhead definitions classified into our presets.
     arrows: HashMap<u32, Arrowhead>,
     /// Crop outline of the bitmap object being read (local coordinates).
@@ -1034,6 +1036,7 @@ impl<'a> Ctx<'a> {
             fonts: HashMap::new(),
             name_charset: 0,
             styles: HashMap::new(),
+            world_per_page: 1.0,
             arrows: HashMap::new(),
             pending_crop: None,
             pending_cmyk: false,
@@ -1315,6 +1318,7 @@ pub(crate) fn parse_document_kept_data(
     doc.pages.clear();
     if let Some(scale) = scale {
         scale.apply(&mut doc.metadata.rulers);
+        ctx.world_per_page = doc.metadata.rulers.world_per_page();
     }
 
     // The symbols the file defines (#2177), in its order, used or not, as
@@ -6792,6 +6796,9 @@ impl<'a> Ctx<'a> {
         let mut strokes: Vec<(usize, usize, u32)> = Vec::new();
         // Drop shadows found in this list, and the object of each.
         let mut shadows: Vec<(ShadowOwner, CdrShadow, usize)> = Vec::new();
+        // Linear dimensions: what each measures and the lines drawn for it.
+        let mut dimensions: Vec<(crate::dimensions::Record, Vec<tracedraw_core::ShapeId>)> =
+            Vec::new();
         // Painterly brush strokes: their settings, the number of their
         // object and where they stood among the objects read.
         let mut painters = Vec::new();
@@ -7051,6 +7058,16 @@ impl<'a> Ctx<'a> {
                         );
                     }
                 }
+                if perspective.is_none() && out.len() > before {
+                    if let Some(r) = self.dimension_record(c) {
+                        let placed =
+                            Affine::translate((page_size.width / 2.0, page_size.height / 2.0));
+                        let r = r.transformed(placed * self.outer_transform);
+                        if r.drawn_by(&out[before..]) {
+                            dimensions.push((r, out[before..].iter().map(|s| s.id).collect()));
+                        }
+                    }
+                }
                 self.outer_transform = saved;
                 // A blend keeps no steps of its own: an empty linked group
                 // between its two end objects, its `loda` of object type 7
@@ -7239,6 +7256,9 @@ impl<'a> Ctx<'a> {
         self.make_contours_live(out, first, &contours);
         // Last: the curves it adds move the objects after them.
         self.draw_painters(out, first, ids, painters);
+        for (record, lines) in dimensions {
+            self.live_dimension(&record, &lines, first, ids, out);
+        }
     }
 
     /// Painterly brush strokes (#6562): each drawn round its object, the
@@ -7309,6 +7329,66 @@ impl<'a> Ctx<'a> {
             out.insert(i, curve);
             added += 1;
         }
+    }
+
+    /// The lines `drawn` of a dimension in `out[first..]` and the label
+    /// beside them made one live dimension; left as they are without a
+    /// label.
+    fn live_dimension(
+        &mut self,
+        record: &crate::dimensions::Record,
+        drawn: &[tracedraw_core::ShapeId],
+        first: usize,
+        ids: &mut tracedraw_core::id::IdSource,
+        out: &mut Vec<Shape>,
+    ) {
+        let Some(at) = drawn
+            .first()
+            .and_then(|id| out[first..].iter().position(|s| s.id == *id))
+            .map(|i| i + first)
+        else {
+            return;
+        };
+        let end = at + drawn.len();
+        let in_place = out
+            .get(at..end)
+            .is_some_and(|s| s.iter().zip(drawn).all(|(s, id)| s.id == *id));
+        if !in_place {
+            return;
+        }
+        // The label stands beside the group; of a text on either side the
+        // one nearer the line's middle.
+        let label = [Some(end), at.checked_sub(1).filter(|i| *i >= first)]
+            .into_iter()
+            .flatten()
+            .filter_map(|i| Some((i, record.label_distance(out.get(i)?)?)))
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(i, _)| i);
+        let Some(label) = label else {
+            return;
+        };
+        let text = out[label].clone();
+        if let Some(g) =
+            crate::dimensions::group(record, &out[at..end], text, self.world_per_page, ids)
+        {
+            let from = at.min(label);
+            let to = end.max(label + 1);
+            out.splice(from..to, [g]);
+        }
+    }
+
+    /// What a linear dimension's linked group measures (its own `loda`,
+    /// argument 3000), from the page centre.
+    fn dimension_record(&mut self, group: &Chunk) -> Option<crate::dimensions::Record> {
+        if self.v < 6 {
+            return None;
+        }
+        let lgob = group.children.iter().find(|k| k.is(b"lgob"))?;
+        let loda = lgob.children.iter().find(|k| k.is(b"loda"))?;
+        let d = self.data(loda);
+        let l = self.read_loda(d)?;
+        let arg = l.args.iter().find(|a| a.ty == ARG_BLEND_STEPS)?;
+        crate::dimensions::Record::read(d.get(arg.off..arg.end)?)
     }
 
     /// Keep the number (`spnd`) and identity (`spid`) of the object list

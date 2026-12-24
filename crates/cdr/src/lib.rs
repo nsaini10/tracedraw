@@ -29,6 +29,7 @@ mod blend_record;
 pub mod check;
 pub mod cmx;
 pub mod container;
+mod dimensions;
 mod drawing_scale;
 mod kept_blends;
 mod kept_data;
