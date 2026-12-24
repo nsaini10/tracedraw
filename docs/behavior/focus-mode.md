@@ -9,6 +9,8 @@ ungrouping it, with the rest of the drawing faded behind it.
   Workspace > Edit: "Double-click to activate focus mode", on by
   default). The object under the pointer inside it comes selected
   (#2157).
+  A dimension is one object and does not come into focus. The middle of a group works as any other place
+  of it (`pick_drag_tests::a_double_click_on_the_middle_of_a_group_goes_into_it`).
 - Right-click an object > Bring into Focus. For a plain object inside a
   group, the group that holds it gets the focus and the object stays
   selected.

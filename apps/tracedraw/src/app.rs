@@ -1430,6 +1430,10 @@ pub struct App {
     /// Duplicate uses the duplicate offset; after, it repeats that step
     /// (#3520).
     pub last_duplicate_in_place: bool,
+    /// The turn and the move each copy of the last Duplicate took, and the
+    /// step that made it, when it was done as the two of them
+    /// (see `moved_and_turned`).
+    pub(crate) last_duplicate_turn: Option<(Option<u64>, Affine, Vec2)>,
     /// [`last_duplicate`](Self::last_duplicate) as it was when its copies
     /// were deselected, with the drawing's revision and the selection
     /// then: Undo with nothing changed since selects the copies again and
@@ -3476,6 +3480,8 @@ pub enum Repeatable {
     /// time (its centre, a side, a corner), so a turn or a resize does not
     /// also move what it is repeated on (#1289).
     Transform { transform: Affine, before: Rect },
+    /// Edit > Duplicate: the selection duplicated again.
+    Duplicate,
     /// Several of these, one after another, as one step: a Repeat of a
     /// group (#1566).
     Group(Vec<Repeatable>),
@@ -3494,6 +3500,27 @@ pub struct RepeatEntry {
     /// objects like them; empty when the action did not change them (a
     /// copy), and the objects as they are now stand for themselves.
     pub refs: Vec<Shape>,
+    /// It was itself made by a Repeat, so it is all there is to repeat:
+    /// taken together with the action it repeats, each Repeat of a move
+    /// went twice as far as the one before.
+    pub repeated: bool,
+}
+
+/// What kind of change a transform makes, for [`App::repeat_group`]: the
+/// newest move is repeated, not the moves before it as well.
+fn transform_kind(action: &Repeatable) -> Option<u8> {
+    let Repeatable::Transform { transform, .. } = action else {
+        return None;
+    };
+    let [a, b, c, d, _, _] = transform.as_coeffs();
+    let same = |x: f64, y: f64| (x - y).abs() < 1e-9;
+    Some(match (same(b, 0.0) && same(c, 0.0), same(a, 1.0), same(d, 1.0)) {
+        (true, true, true) => 0,
+        (true, false, true) => 1,
+        (true, true, false) => 2,
+        (true, ..) => 3,
+        _ => 4,
+    })
 }
 
 /// Most actions one Repeat replays.
@@ -3959,6 +3986,7 @@ impl App {
             duplicate_offset: Vec2::ZERO,
             last_duplicate: Vec::new(),
             last_duplicate_in_place: false,
+            last_duplicate_turn: None,
             snap_held_off: false,
             snap_hold_seen: None,
             forgotten_duplicate: None,
@@ -6893,10 +6921,22 @@ impl App {
         };
         let mut group = vec![entry];
         // A Repeat of a group holds the actions before it already.
-        while group.len() < REPEAT_GROUP_MAX && !matches!(entry.action, Repeatable::Group(_)) {
+        while group.len() < REPEAT_GROUP_MAX
+            && !entry.repeated
+            && !matches!(entry.action, Repeatable::Group(_))
+        {
             let Some((below, prev)) = self.engine.step_below(id).and_then(find) else {
                 break;
             };
+            // Moved twice, the last move is what is repeated; and what was
+            // done to the copies of a Duplicate repeats without another
+            // Duplicate, which takes the same step by itself.
+            let kind = transform_kind(&prev.action);
+            if matches!(prev.action, Repeatable::Duplicate)
+                || (kind.is_some() && group.iter().any(|e| transform_kind(&e.action) == kind))
+            {
+                break;
+            }
             // An action that left other objects selected than it was done
             // to (a copy, which selects the copy) was not done to the
             // objects of the action before it, although the selection
@@ -6934,6 +6974,7 @@ impl App {
             before,
             after: self.selection.clone(),
             refs: std::mem::take(&mut self.repeat_refs),
+            repeated: false,
         };
         self.repeatables.retain(|(i, _)| *i != id);
         self.repeatables.push((id, entry));
@@ -7007,8 +7048,24 @@ impl App {
             }
         }
         match group.len() {
-            0 => {}
-            1 => self.repeat_action(group[0].clone()),
+            0 => {
+                self.status = crate::i18n::trf(
+                    "status.command_unavailable",
+                    &[("name", &crate::i18n::tr("menu.edit.repeat"))],
+                );
+            }
+            1 => {
+                let last = self.engine.last_step_id();
+                self.repeat_action(group[0].clone());
+                // The next Repeat does the same again, not this one and
+                // the action it repeated together.
+                let now = self.engine.last_step_id();
+                if now != last {
+                    if let Some((id, entry)) = self.repeatables.last_mut() {
+                        entry.repeated = Some(*id) == now;
+                    }
+                }
+            }
             _ => {
                 let before = self.selection.clone();
                 let mark = self.engine.begin_group();
@@ -7054,6 +7111,10 @@ impl App {
                 if let Some(p) = pivot {
                     self.set_pivot(t * p);
                 }
+                return;
+            }
+            Repeatable::Duplicate => {
+                self.duplicate_again();
                 return;
             }
             Repeatable::Group(actions) => {
@@ -9605,6 +9666,55 @@ impl App {
         })
     }
 
+    /// Edit > Duplicate (Ctrl+D): [`duplicate`](Self::duplicate), which
+    /// Edit > Repeat then does again. It was not noted, so Repeat went
+    /// back to an older action, such as the last drag.
+    pub fn duplicate_again(&mut self) {
+        let before = self.selection.clone();
+        let last = self.engine.last_step_id();
+        self.duplicate();
+        if self.engine.last_step_id() != last && !self.selection.is_empty() {
+            self.note_repeatable_from(Repeatable::Duplicate, before);
+        }
+    }
+
+    /// The copies selected were moved and turned about their own middle,
+    /// one after the other: the turn and how far the middle went. The two
+    /// taken as one turn go round a point halfway, so with a half turn the
+    /// next copy landed back on the original (#6966).
+    fn moved_and_turned(&self, step: Affine) -> Option<(Affine, Vec2)> {
+        if self.moved_rotation_center().is_some() {
+            return None;
+        }
+        let turn = rotation_about(step, Point::ZERO)?;
+        let (mut moved, mut turned) = (Vec2::ZERO, false);
+        let mut at = self.engine.last_step_id();
+        while let Some((_, e)) = at.and_then(|id| self.repeatables.iter().rev().find(|(i, _)| *i == id)) {
+            if !same_objects(&e.before, &self.selection) || !same_objects(&e.after, &self.selection) {
+                break;
+            }
+            match &e.action {
+                Repeatable::Transform { transform, before } => {
+                    let c = before.center();
+                    let to = *transform * c;
+                    if rotation_about(*transform, c).is_some() {
+                        if (to - c).hypot() > 1e-6 {
+                            return None;
+                        }
+                        turned = true;
+                    } else if transform_kind(&e.action) == Some(0) {
+                        moved += to - c;
+                    } else {
+                        return None;
+                    }
+                }
+                _ => {}
+            }
+            at = at.and_then(|id| self.engine.step_below(id));
+        }
+        (turned && moved.hypot() > 1e-9).then_some((turn, moved))
+    }
+
     pub fn duplicate(&mut self) {
         self.forget_duplicate_unless_selected();
         // Guidelines selected and no objects: the guidelines (#376).
@@ -9638,6 +9748,22 @@ impl App {
             && self.selection.len() == self.last_duplicate.len()
             && steps.iter().all(Option::is_some)
             && !(self.last_duplicate_in_place && steps.iter().all(untouched));
+        let turn_and_move = steps.first().copied().flatten().filter(|_| smart).and_then(|first| {
+            // Not changed since the last Duplicate: what that one did.
+            let last = self
+                .last_duplicate_turn
+                .filter(|(id, _, _)| *id == self.engine.last_step_id())
+                .map(|(_, turn, moved)| (turn, moved));
+            last.or_else(|| self.moved_and_turned(first))
+        });
+        let steps: Vec<Option<Affine>> = match (turn_and_move, self.selection_bounds()) {
+            (Some((turn, moved)), Some(b)) => {
+                let c = b.center().to_vec2();
+                let m = Affine::translate(c + moved) * turn * Affine::translate(-c);
+                vec![Some(m); steps.len()]
+            }
+            _ => steps,
+        };
         let mut ids = Vec::new();
         let mut copies = Vec::new();
         let mut pairs = Vec::new();
@@ -9697,6 +9823,8 @@ impl App {
         self.select(ids.clone());
         self.last_duplicate = pairs;
         self.last_duplicate_in_place = false;
+        self.last_duplicate_turn =
+            turn_and_move.map(|(turn, moved)| (self.engine.last_step_id(), turn, moved));
         self.forgotten_duplicate = None;
         if self.symmetry_edit.is_some() {
             self.join_symmetry(&ids);

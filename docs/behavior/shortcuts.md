@@ -48,7 +48,14 @@ it was mirrored over the original's side again and landed on the
 original (#1909,
 `pick_drag_tests::repeat_after_a_mirror_copy_continues_from_the_selected_copy`).
 
-A Recolor (Tools > Recolor) repeats too, with the same values.
+A Recolor (Tools > Recolor) repeats too, with the same values. So does
+Edit > Duplicate, which makes the next copy
+(`pick_drag_tests::repeat_after_duplicate_duplicates_again`).
+
+Pressed again and again it does the same each time, and after two moves
+it repeats the last one
+(`pick_drag_tests::repeat_after_a_move_moves_as_far_each_time`). With
+nothing to repeat the status bar says so.
 
 ### Repeat on Similar
 

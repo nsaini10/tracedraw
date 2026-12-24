@@ -113,11 +113,14 @@ impl App {
     /// An object can be brought into focus by a double click: a group or
     /// a clip frame.
     pub fn focus_on_double_click(&self, id: ShapeId) -> bool {
+        // A dimension is one object, drawn again from what it measures.
         self.settings.focus_double_click
-            && matches!(
-                self.doc().find_shape(id).map(|s| &s.kind),
-                Some(ShapeKind::Group { .. } | ShapeKind::ClipFrame { .. })
-            )
+            && self.doc().find_shape(id).is_some_and(|s| {
+                matches!(
+                    s.kind,
+                    ShapeKind::Group { .. } | ShapeKind::ClipFrame { .. }
+                ) && crate::dimensions::Dimension::of(s).is_none()
+            })
     }
 }
 

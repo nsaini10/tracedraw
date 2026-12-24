@@ -1091,10 +1091,14 @@ pub struct Settings {
     #[serde(default = "default_focus_visibility")]
     pub focus_visibility: u8,
     /// Options > TraceDraw > Edit: a double click on a group brings it
-    /// into focus (off by default; Bring into Focus in the context menu
+    /// into focus (on by default; Bring into Focus in the context menu
     /// does it either way).
-    #[serde(default)]
+    #[serde(default = "default_true")]
     pub focus_double_click: bool,
+    /// The double click above was turned on again in preferences saved
+    /// while it was off by default. Kept apart from `upgrades`.
+    #[serde(default)]
+    pub focus_double_click_back: bool,
     /// The name comments are signed with (empty: the drawing's author).
     #[serde(default)]
     pub comment_author: String,
@@ -3863,7 +3867,8 @@ impl Default for Settings {
             text_fit_frame_double_click: false,
             text_edit_unwarped: false,
             focus_visibility: default_focus_visibility(),
-            focus_double_click: false,
+            focus_double_click: true,
+            focus_double_click_back: true,
             comment_author: String::new(),
             follow_text_size: true,
             follow_high_contrast: true,
@@ -4399,6 +4404,13 @@ impl Settings {
         // turned off afterwards it stays off.
         if self.upgrades < 16 {
             self.treat_all_filled = true;
+        }
+        // Upgrade 14 turned the double click into a group off as well, and
+        // a double click on a group then did nothing (#6396, #6970). On
+        // again once; turned off afterwards it stays off.
+        if !self.focus_double_click_back {
+            self.focus_double_click = true;
+            self.focus_double_click_back = true;
         }
         self.upgrades = self.upgrades.max(UPGRADES);
         self.migrate_ai();
@@ -5016,7 +5028,7 @@ mod tests {
         assert!(!fresh.nodes.corners_follow_edits);
         assert!(!fresh.nodes.show_direction);
         assert!(fresh.treat_all_filled, "a click inside picks, as usual");
-        assert!(!fresh.focus_double_click);
+        assert!(fresh.focus_double_click, "a double click goes into a group");
         assert!(!fresh.smooth_zoom);
         assert!(!fresh.formats.import_link_pictures);
         assert!(!fresh.panels.color_live && !fresh.undo_selects_changed);
@@ -5025,6 +5037,7 @@ mod tests {
         // Saved by 0.60 with everything on (upgrade 13 done): off once.
         let mut old = Settings::default();
         old.upgrades = 13;
+        old.focus_double_click_back = false;
         old.nodes.corner_widgets = true;
         old.nodes.corners_follow_edits = true;
         old.nodes.show_direction = true;
@@ -5046,7 +5059,8 @@ mod tests {
         assert!(!s.nodes.show_direction);
         // Off with upgrade 14, on again with upgrade 16.
         assert!(s.treat_all_filled);
-        assert!(!s.focus_double_click && !s.smooth_zoom);
+        // Off with upgrade 14, on again once.
+        assert!(s.focus_double_click && !s.smooth_zoom);
         assert!(!s.formats.import_link_pictures);
         assert!(!s.panels.color_live && !s.undo_selects_changed);
         assert!(!s.hyphens_when_typing && !s.hyphens_when_pasting);
@@ -5056,7 +5070,7 @@ mod tests {
         s.nodes.corner_widgets = true;
         s.nodes.show_direction = true;
         s.treat_all_filled = true;
-        s.focus_double_click = true;
+        s.focus_double_click = false;
         s.smooth_zoom = true;
         s.formats.import_link_pictures = true;
         s.panels.color_live = true;
@@ -5067,7 +5081,7 @@ mod tests {
         let again: Settings = serde_json::from_str(&saved).expect("read back");
         let again = again.upgrade();
         assert!(again.nodes.corner_widgets && again.nodes.show_direction);
-        assert!(again.treat_all_filled && again.focus_double_click);
+        assert!(again.treat_all_filled && !again.focus_double_click);
         assert!(again.smooth_zoom && again.formats.import_link_pictures);
         assert!(again.panels.color_live && again.undo_selects_changed);
         assert!(again.center_dialogs && again.ai_enabled);

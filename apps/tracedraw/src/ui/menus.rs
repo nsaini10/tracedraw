@@ -4159,7 +4159,7 @@ fn edit_menu(app: &mut App, ui: &mut Ui) {
     sep(ui);
     // Guidelines selected (no objects) duplicate too.
     if item(ui, "menu.edit.duplicate", "Ctrl+D", has || guides_picked) {
-        app.duplicate();
+        app.duplicate_again();
     }
     access::next_row_key('n');
     if item(ui, "menu.edit.clone", "", app.can_clone()) {

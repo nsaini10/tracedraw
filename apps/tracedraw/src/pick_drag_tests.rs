@@ -683,6 +683,83 @@ fn repeat_after_a_right_click_copy_makes_another_copy() {
     assert_eq!(shape_count(&app), 1, "three Undos for three copies");
 }
 
+/// A double click on the very middle of a group brings it into focus; the
+/// centre of rotation the first click showed there took it.
+#[test]
+fn a_double_click_on_the_middle_of_a_group_goes_into_it() {
+    let (ctx, mut app, id) = setup();
+    let other = app
+        .new_shape(ShapeKind::Rect {
+            rect: Rect::new(100.0, 100.0, 120.0, 120.0),
+            radius: 0.0,
+            corners: None,
+        })
+        .expect("rect");
+    app.select(vec![other]);
+    app.duplicate_in_place();
+    let copy = app.selection[0];
+    app.select(vec![other, copy]);
+    app.group_selection();
+    let group = app.doc().top_level_of(copy).expect("group");
+    app.select(vec![id]);
+    let middle = app.view.to_screen(bounds(&app, group).center());
+    double_click_at(&ctx, &mut app, middle);
+    assert_eq!(app.focus, vec![group]);
+}
+
+/// Repeat pressed again and again after a move moves as far each time, and
+/// after two moves repeats the last. Each Repeat was taken together with
+/// the ones before it, so the moves doubled: 10, 20, 40 mm.
+#[test]
+fn repeat_after_a_move_moves_as_far_each_time() {
+    let (_ctx, mut app, id) = setup();
+    app.select(vec![id]);
+    let x = bounds(&app, id).x0;
+    app.transform_selection(Affine::translate((4.0, 0.0)));
+    app.transform_selection(Affine::translate((10.0, 0.0)));
+    for n in 1..=4 {
+        app.repeat_last();
+        let at = bounds(&app, id).x0 - x;
+        assert!(close(at, 14.0 + 10.0 * f64::from(n)), "{n}: {at}");
+    }
+}
+
+/// Repeat after Duplicate duplicates again; it went back to the drag
+/// before the Duplicate.
+#[test]
+fn repeat_after_duplicate_duplicates_again() {
+    let (_ctx, mut app, id) = setup();
+    app.select(vec![id]);
+    app.copy_selection_by(Affine::translate((30.0, 0.0)));
+    app.select(vec![id]);
+    app.duplicate_offset = Vec2::new(5.0, 0.0);
+    app.duplicate_again();
+    app.repeat_last();
+    app.repeat_last();
+    assert_eq!(shape_count(&app), 5);
+    let at = bounds(&app, app.selection[0]).x0 - bounds(&app, id).x0;
+    assert!(close(at, 15.0), "{at}");
+}
+
+/// A copy in place moved to the left and turned half round, then Ctrl+D
+/// several times: every copy goes on to the left, turned (#6966). The
+/// second landed back on the original.
+#[test]
+fn ctrl_d_after_a_move_and_a_half_turn_goes_on() {
+    let (_ctx, mut app, id) = setup();
+    app.select(vec![id]);
+    let x = bounds(&app, id).x0;
+    app.duplicate_in_place();
+    app.transform_selection(Affine::translate((-40.0, 0.0)));
+    let c = bounds(&app, app.selection[0]).center();
+    app.transform_selection(Affine::rotate_about(std::f64::consts::PI, c));
+    for n in 2..=4 {
+        app.duplicate_again();
+        let at = bounds(&app, app.selection[0]).x0 - x;
+        assert!(close(at, -40.0 * f64::from(n)), "{n}: {at}");
+    }
+}
+
 /// Repeat after a mirror copy made with a side handle mirrors the next
 /// copy over the same side of the copy that is selected, so the copies
 /// line up side by side, instead of mirroring it back onto the original

@@ -1046,7 +1046,7 @@ fn object_menu_for(app: &mut App, ui: &mut Ui, close: &mut bool, source: Option<
         }
         "menu.edit.duplicate" => {
             if ci(ui, close, "menu.edit.duplicate", "Ctrl+D", true) {
-                app.duplicate();
+                app.duplicate_again();
             }
         }
         "menu.edit.delete" => {

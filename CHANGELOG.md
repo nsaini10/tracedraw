@@ -6,6 +6,10 @@ full, row-by-row status.
 
 ## Unreleased
 
+- A double click on a group or a clip frame brings it into focus again, the object under the pointer selected; it had been turned off at first, and is turned on once in preferences saved since (#6396). A dimension stays one object.
+- Fix: A double click on the very middle of a selected group, text or curve works as anywhere else on it; the centre of rotation shown there took it.
+- Fix: Edit > Repeat (Ctrl+R) pressed several times does the same move, turn or resize each time; each press also did the ones before it, so a 10 mm move went on by 10, 20, then 40 mm. After Duplicate it duplicates again; it went back to an older drag. With nothing to repeat it says so.
+- Fix: Duplicate (Ctrl+D) after a copy was moved and turned about its own middle goes on the same way; with a half turn the next copy landed back on the original (#6966).
 - Save (Ctrl+S) writes a drawing opened from a `.cdr` file back to that file in its own version, without the Save Drawing dialog; the file another program wrote is kept beside it as `<name>_original.cdr` the first time.
 - Opening .cdr: horizontal, vertical and parallel dimensions come in as live dimensions, their measure, units, decimals, font and colours kept, so they move as one object and read their new length when stretched; they came in as loose lines and a text.
 - `.cdr` files keep the drawing scale (Document Setup > Rulers): a drawing set to 1 m = 10000 mm opens at 1:10 with its real sizes, and is saved with its scale; it opened and was saved at 1:1.

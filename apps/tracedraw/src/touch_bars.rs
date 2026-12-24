@@ -167,7 +167,7 @@ impl BarCommand {
     /// Do it (the Menu opens the object's menu beside `at`).
     pub fn run(self, app: &mut App, at: egui::Pos2) {
         match self {
-            BarCommand::Duplicate => app.duplicate(),
+            BarCommand::Duplicate => app.duplicate_again(),
             BarCommand::Repeat => app.repeat_last(),
             BarCommand::Group => app.group_selection(),
             BarCommand::Ungroup => app.ungroup_selection(),

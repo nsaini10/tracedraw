@@ -3402,7 +3402,13 @@ impl App {
             }
         }
         self.stamp_on_space(response);
-        if response.clicked_by(PointerButton::Primary) {
+        // The second click of a double click on the middle of the selection
+        // is the double click's alone: as a click on the centre it turned
+        // the rotate handles on, and the double click was never looked at.
+        let double_on_centre = response.double_clicked_by(PointerButton::Primary)
+            && self.handle_at(screen).is_none()
+            && (self.pivot_at(screen) || self.center_mark_at(screen));
+        if response.clicked_by(PointerButton::Primary) && !double_on_centre {
             // A click on the centre of rotation keeps rotate mode.
             if self.handle_at(screen).is_some() || self.pivot_at(screen) {
                 return;
@@ -3547,8 +3553,12 @@ impl App {
             }
         }
         if response.double_clicked_by(PointerButton::Primary) {
-            // The centre of rotation goes back to the middle.
-            if self.pivot_at(screen) {
+            // The centre of rotation, where it was moved to, goes back to
+            // the middle. In the middle already it is no reason to stop:
+            // the first click of a double click on a selected group shows
+            // it under the pointer, and a double click on the middle of a
+            // group (a text, a curve) did nothing.
+            if self.pivot_at(screen) && self.moved_rotation_center().is_some() {
                 self.reset_pivot();
                 return;
             }
@@ -6967,7 +6977,7 @@ impl App {
             }
         }
         if pressed(Key::D, cmd) && !(segments && self.duplicate_segments()) {
-            self.duplicate();
+            self.duplicate_again();
         }
         // Ctrl+Space: the Pick tool, whatever tool is active; on the
         // Pick tool, back to the tool used before it, as Space does
