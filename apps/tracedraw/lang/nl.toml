@@ -4312,6 +4312,7 @@ publish.printing = "Afdrukken"
 publish.printing_full = "Toegestaan"
 publish.printing_low = "Alleen lage resolutie"
 publish.printing_no = "Niet toegestaan"
+publish.reduce_large = "Grote pagina's op 1:{n} schrijven (de meeste PDF-lezers tonen geen pagina's boven 200 inch)" # mt
 publish.show_bookmarks = "De bladwijzers weergeven als het bestand wordt geopend"
 publish.show_passwords = "Wachtwoorden weergeven"
 publish.subject = "Onderwerp"

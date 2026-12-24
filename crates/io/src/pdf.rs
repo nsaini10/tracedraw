@@ -220,6 +220,34 @@ pub struct PdfOptions {
     /// intent, the colour space its colours are meant in (#6566). Off:
     /// a plain PDF carries no profile, as before.
     pub embed_profile: bool,
+    /// Every page goes in this many times smaller (10 for 1:10), its
+    /// content and boxes alike: a page over [`MAX_PAGE_PT`] opens in no
+    /// viewer that keeps the limit. 1 or less: the drawing's own size.
+    pub page_reduction: f64,
+}
+
+/// The largest page side PDF viewers show, in points (200 inches).
+pub const MAX_PAGE_PT: f64 = 14_400.0;
+
+/// The reduction (10, 100...) that brings every page of `doc` with
+/// `edge_mm` added on each side within [`MAX_PAGE_PT`]; 1 when all fit.
+pub fn page_reduction_for(doc: &Document, edge_mm: f64) -> f64 {
+    let edge = if edge_mm.is_finite() {
+        edge_mm.max(0.0)
+    } else {
+        0.0
+    };
+    let largest = doc
+        .pages
+        .iter()
+        .map(|p| (p.size.width.max(p.size.height) + 2.0 * edge) * MM_PT)
+        .filter(|v| v.is_finite())
+        .fold(0.0, f64::max);
+    let mut k = 1.0;
+    while largest / k > MAX_PAGE_PT + 1e-3 && k < 1e6 {
+        k *= 10.0;
+    }
+    k
 }
 
 /// What went into a file besides the drawing: its fonts.
@@ -2618,12 +2646,18 @@ fn link_areas(
 /// What a link annotation does: `#page=n` goes to the top of page n of
 /// the file; anything else is opened as an address (made 7-bit, as the
 /// standard asks, by percent-encoding the rest).
-fn link_target(link: &str, page_ids: &[usize], doc: &Document, bleed: f64) -> Option<String> {
+fn link_target(
+    link: &str,
+    page_ids: &[usize],
+    doc: &Document,
+    bleed: f64,
+    mm_pt: f64,
+) -> Option<String> {
     if let Some(n) = link.strip_prefix("#page=") {
         let n: usize = n.trim().parse().ok()?;
         let index = n.checked_sub(1)?;
         let id = page_ids.get(index)?;
-        let top = (doc.pages.get(index)?.size.height + 2.0 * bleed) * MM_PT;
+        let top = (doc.pages.get(index)?.size.height + 2.0 * bleed) * mm_pt;
         return Some(format!("/Dest [{id} 0 R /XYZ 0 {} null]", f(top)));
     }
     let mut uri = String::with_capacity(link.len());
@@ -3169,6 +3203,13 @@ pub fn document_to_pdf_report(doc: &Document, opts: &PdfOptions) -> (Vec<u8>, Pd
     } else {
         300.0
     };
+    // Points of the file per page millimetre, for boxes and links.
+    let reduction = if opts.page_reduction.is_finite() && opts.page_reduction > 1.0 {
+        opts.page_reduction
+    } else {
+        1.0
+    };
+    let mm_pt = MM_PT / reduction;
     let mut page_ids = Vec::new();
     // Each page's link areas, made into annotations once every page has
     // its object (a link can go to a later page).
@@ -3272,28 +3313,44 @@ pub fn document_to_pdf_report(doc: &Document, opts: &PdfOptions) -> (Vec<u8>, Pd
             fonts,
             ..
         } = w;
-        let content_id = if pdf.images.compress_content {
-            let data = flate(content.as_bytes());
-            pdf.stream("/Filter /FlateDecode", &data)
+        let mut res = resource_dict(&shadings, &patterns, &spaces, &gstates, &fonts, &images);
+        // A reduced page draws its content as one form, scaled: patterns
+        // and shadings follow a form's matrix, not one set on the page.
+        let form = if reduction > 1.0 {
+            format!(
+                "/Type /XObject /Subtype /Form /BBox [0 0 {} {}] /Resources {res}",
+                f((page.size.width + 2.0 * edge) * MM_PT),
+                f((page.size.height + 2.0 * edge) * MM_PT)
+            )
         } else {
-            pdf.stream("", content.as_bytes())
+            String::new()
         };
-        let res = resource_dict(&shadings, &patterns, &spaces, &gstates, &fonts, &images);
+        let mut content_id = if pdf.images.compress_content {
+            let data = flate(content.as_bytes());
+            pdf.stream(&format!("{form} /Filter /FlateDecode"), &data)
+        } else {
+            pdf.stream(&form, content.as_bytes())
+        };
+        if reduction > 1.0 {
+            res = format!("<< /XObject << /Page {content_id} 0 R >> >>");
+            let k = 1.0 / reduction;
+            content_id = pdf.stream("", format!("q {k} 0 0 {k} 0 0 cm /Page Do Q").as_bytes());
+        }
         let (mw, mh) = (
-            (page.size.width + 2.0 * edge) * MM_PT,
-            (page.size.height + 2.0 * edge) * MM_PT,
+            (page.size.width + 2.0 * edge) * mm_pt,
+            (page.size.height + 2.0 * edge) * mm_pt,
         );
         let boxes = if std_ != PdfStandard::None || edge > 0.0 {
             format!(
                 " /TrimBox [{} {} {} {}] /BleedBox [{} {} {} {}]",
-                f(edge * MM_PT),
-                f(edge * MM_PT),
-                f((edge + page.size.width) * MM_PT),
-                f((edge + page.size.height) * MM_PT),
-                f(slug * MM_PT),
-                f(slug * MM_PT),
-                f((edge + bleed + page.size.width) * MM_PT),
-                f((edge + bleed + page.size.height) * MM_PT)
+                f(edge * mm_pt),
+                f(edge * mm_pt),
+                f((edge + page.size.width) * mm_pt),
+                f((edge + page.size.height) * mm_pt),
+                f(slug * mm_pt),
+                f(slug * mm_pt),
+                f((edge + bleed + page.size.width) * mm_pt),
+                f((edge + bleed + page.size.height) * mm_pt)
             )
         } else {
             String::new()
@@ -3317,15 +3374,15 @@ pub fn document_to_pdf_report(doc: &Document, opts: &PdfOptions) -> (Vec<u8>, Pd
     for (areas, &page_id) in page_link_areas.iter().zip(&page_ids) {
         let mut annots = Vec::new();
         for (rect, link) in areas {
-            let Some(target) = link_target(link, &page_ids, doc, edge) else {
+            let Some(target) = link_target(link, &page_ids, doc, edge, mm_pt) else {
                 continue;
             };
             let id = pdf.add_str(format!(
                 "<< /Type /Annot /Subtype /Link /Rect [{} {} {} {}] /Border [0 0 0] {target} >>",
-                f(rect.x0 * MM_PT),
-                f(rect.y0 * MM_PT),
-                f(rect.x1 * MM_PT),
-                f(rect.y1 * MM_PT)
+                f(rect.x0 * mm_pt),
+                f(rect.y0 * mm_pt),
+                f(rect.x1 * mm_pt),
+                f(rect.y1 * mm_pt)
             ));
             annots.push(format!("{id} 0 R"));
         }
@@ -3407,7 +3464,7 @@ pub fn document_to_pdf_report(doc: &Document, opts: &PdfOptions) -> (Vec<u8>, Pd
             } else {
                 name.to_string()
             };
-            let top = (page.size.height + 2.0 * edge) * MM_PT;
+            let top = (page.size.height + 2.0 * edge) * mm_pt;
             let mut item = format!(
                 "<< /Title {} /Parent {outlines} 0 R /Dest [{page_id} 0 R /XYZ 0 {} null]",
                 pdf_text_any(&title),
@@ -5466,6 +5523,31 @@ mod pdfx_tests {
         )));
         // The half-transparent rectangle became a CMYK image.
         assert!(text.contains("/Subtype /Image") && text.contains("/ColorSpace /DeviceCMYK"));
+    }
+
+    /// A page over the size viewers show goes in reduced: its boxes at a
+    /// tenth and its content drawn as one scaled form; a page that fits
+    /// is written as before.
+    #[test]
+    fn a_page_over_the_viewers_limit_goes_in_reduced() {
+        use tracedraw_core::Size;
+        let big = Document::new("Hall", Size::new(21945.6, 15748.0));
+        assert_eq!(page_reduction_for(&big, 0.0), 10.0);
+        let opts = PdfOptions {
+            page_reduction: page_reduction_for(&big, 0.0),
+            ..Default::default()
+        };
+        let text = String::from_utf8_lossy(&document_to_pdf_with(&big, &opts)).into_owned();
+        assert!(text.contains("/MediaBox [0 0 6220.8 4464]"), "{text}");
+        assert!(text.contains("q 0.1 0 0 0.1 0 0 cm /Page Do Q"), "{text}");
+        assert!(text.contains("/Subtype /Form /BBox [0 0 62208 44640]"), "{text}");
+
+        let small = Document::new("Sheet", Size::new(210.0, 297.0));
+        assert_eq!(page_reduction_for(&small, 0.0), 1.0);
+        // 200 inches fit; the bleed counts too.
+        let edge = Document::new("Edge", Size::new(5080.0, 100.0));
+        assert_eq!(page_reduction_for(&edge, 0.0), 1.0);
+        assert_eq!(page_reduction_for(&edge, 3.0), 10.0);
     }
 
     /// Room for printers' marks: the MediaBox grows by it on every side,

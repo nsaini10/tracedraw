@@ -4322,6 +4322,7 @@ publish.printing = "ການພິມ"
 publish.printing_full = "ອະນຸຍາດ"
 publish.printing_low = "ສະເພາະຄວາມລະອຽດຕໍ່າ"
 publish.printing_no = "ບໍ່ອະນຸຍາດ"
+publish.reduce_large = "ຂຽນໜ້າໃຫຍ່ໃນອັດຕາສ່ວນ 1:{n} (ໂປຣແກຣມເບິ່ງ PDF ສ່ວນໃຫຍ່ບໍ່ສາມາດສະແດງໜ້າທີ່ໃຫຍ່ກວ່າ 200 ນິ້ວ)" # mt
 publish.show_bookmarks = "ສະແດງບຸກມາກເມື່ອເປີດໄຟລ໌"
 publish.show_passwords = "ສະແດງລະຫັດຜ່ານ"
 publish.subject = "ຫົວຂໍ້"

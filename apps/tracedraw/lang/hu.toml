@@ -4260,6 +4260,7 @@ publish.printing = "Nyomtatás"
 publish.printing_full = "Engedélyezve"
 publish.printing_low = "Csak alacsony felbontásban"
 publish.printing_no = "Nem engedélyezett"
+publish.reduce_large = "Nagy oldalak írása 1:{n} méretarányban (a legtöbb PDF-néző nem jelenít meg 200 hüvelyknél nagyobb oldalt)" # mt
 publish.show_bookmarks = "Könyvjelzők megjelenítése a fájl megnyitásakor"
 publish.show_passwords = "Jelszavak megjelenítése"
 publish.subject = "Tárgy"

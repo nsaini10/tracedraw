@@ -407,6 +407,8 @@ pub struct PublishPrefs {
     /// The page size chosen with Selected objects: the selection's own
     /// size (true) or the drawing's.
     pub fit_selection: bool,
+    /// Pages larger than PDF viewers show go in at 1:10.
+    pub reduce_large: bool,
 }
 
 impl Default for PublishPrefs {
@@ -436,6 +438,7 @@ impl Default for PublishPrefs {
             marks: MarkPrefs::default(),
             range_selection: false,
             fit_selection: true,
+            reduce_large: true,
         }
     }
 }
@@ -766,6 +769,7 @@ impl PublishState {
             marks_margin_mm: 0.0,
             page_marks: Vec::new(),
             embed_profile: false,
+            page_reduction: 1.0,
         }
     }
 
@@ -805,6 +809,10 @@ impl PublishState {
             };
             opts.marks_margin_mm = crate::imposition::MARK_MARGIN;
             opts.page_marks = crate::imposition::page_marks(&sizes, &names, &layout);
+        }
+        if self.prefs.reduce_large {
+            opts.page_reduction =
+                tracedraw_io::pdf::page_reduction_for(doc, opts.bleed_mm + opts.marks_margin_mm);
         }
         opts
     }
@@ -1328,6 +1336,14 @@ fn general(app: &App, ui: &mut Ui, st: &mut PublishState) {
             ui.radio_value(&mut st.fit_selection, false, tr("publish.size_document"));
             ui.radio_value(&mut st.fit_selection, true, tr("publish.size_selection"));
         });
+        // Pages over 200 inches, which viewers cannot show.
+        let n = tracedraw_io::pdf::page_reduction_for(app.doc(), st.bleed_mm);
+        if n > 1.0 {
+            ui.checkbox(
+                &mut st.prefs.reduce_large,
+                trf("publish.reduce_large", &[("n", &format!("{n:.0}"))]),
+            );
+        }
     });
     row(ui, &tr("publish.preset"), |ui| {
         let presets = st.presets();

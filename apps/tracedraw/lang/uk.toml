@@ -3852,6 +3852,7 @@ publish.printing = "Друк" # mt
 publish.printing_full = "Дозволено" # mt
 publish.printing_low = "Low resolution only" # review
 publish.printing_no = "Не дозволено" # mt
+publish.reduce_large = "Записувати великі сторінки в масштабі 1:{n} (більшість переглядачів PDF не показують сторінки понад 200 дюймів)" # mt
 publish.show_bookmarks = "Show the bookmarks when the file opens" # review
 publish.show_passwords = "Показати паролі" # mt
 publish.subject = "Тема" # mt

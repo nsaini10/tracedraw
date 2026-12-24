@@ -4388,6 +4388,7 @@ publish.printing = "Presado" # mt
 publish.printing_full = "Permesita" # mt
 publish.printing_low = "Nur je malalta distingivo" # mt
 publish.printing_no = "Ne permesita" # mt
+publish.reduce_large = "Skribi grandajn paĝojn je 1:{n} (la plej multaj PDF-montriloj ne montras paĝojn super 200 coloj)" # mt
 publish.show_bookmarks = "Montri legosignojn ĉe malfermo de la dosiero" # mt
 publish.show_passwords = "Montri pasvortojn" # mt
 publish.subject = "Temo" # mt

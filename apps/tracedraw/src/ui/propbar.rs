@@ -1675,12 +1675,6 @@ pub(crate) fn distance(
     distance_in(ui, app, mm, width, step, app.units.world_mm())
 }
 
-/// A page size field: in the ruler unit as printed, not through the
-/// drawing scale.
-fn paper_distance(ui: &mut Ui, app: &App, mm: f64, width: f32, step: Option<f64>) -> Option<f64> {
-    distance_in(ui, app, mm, width, step, app.units.mm())
-}
-
 /// A distance field showing `mm` in units of `unit_mm` millimetres.
 fn distance_in(
     ui: &mut Ui,
@@ -1911,12 +1905,12 @@ pub fn page_bar(app: &mut App, ui: &mut Ui) {
     let mut new_size = None;
     stacked(ui, |ui| {
         tip_row(ui, Pic::PageWidth, "toolbar.page_width", |ui| {
-            if let Some(w) = paper_distance(ui, app, size.width, 92.0, Some(1.0)) {
+            if let Some(w) = distance(ui, app, size.width, 92.0, Some(1.0)) {
                 new_size = Some(Size::new(w, size.height));
             }
         });
         tip_row(ui, Pic::PageHeight, "toolbar.page_height", |ui| {
-            if let Some(h) = paper_distance(ui, app, size.height, 92.0, Some(1.0)) {
+            if let Some(h) = distance(ui, app, size.height, 92.0, Some(1.0)) {
                 new_size = Some(Size::new(size.width, h));
             }
         });
@@ -5190,6 +5184,7 @@ mod tests {
             )),
             ..Default::default()
         };
+        let input_again = input.clone();
         let mut out = ctx.run_ui(input, |ui| {
             ui.horizontal(|ui| page_bar(&mut app, ui));
         });
@@ -5204,6 +5199,20 @@ mod tests {
         }
         out.shapes.iter().for_each(|c| walk(&c.shape, &mut texts));
         assert!(texts.iter().any(|t| t == "1:100"), "{texts:?}");
+        // The page's size is the real one, as the objects' sizes are.
+        crate::app::set_drawing_scale(app.doc().metadata.rulers.world_per_page());
+        let mut out = ctx.run_ui(input_again, |ui| {
+            ui.horizontal(|ui| page_bar(&mut app, ui));
+        });
+        crate::app::set_drawing_scale(1.0);
+        out.textures_delta.clear();
+        let mut scaled = Vec::new();
+        out.shapes.iter().for_each(|c| walk(&c.shape, &mut scaled));
+        let real = format!("{:.0}", app.units.from_mm(app.page_size().width * 100.0));
+        assert!(
+            scaled.iter().any(|t| t.replace([',', ' '], "").starts_with(&real)),
+            "{real}: {scaled:?}"
+        );
         assert!(texts.contains(&tr("dimension.drawing_scale")), "{texts:?}");
     }
 

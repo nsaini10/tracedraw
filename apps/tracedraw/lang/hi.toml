@@ -4312,6 +4312,7 @@ publish.printing = "प्रिंटिंग"
 publish.printing_full = "अनुमति है"
 publish.printing_low = "केवल कम रिज़ॉल्यूशन"
 publish.printing_no = "अनुमति नहीं"
+publish.reduce_large = "बड़े पेज 1:{n} पर लिखें (ज़्यादातर PDF व्यूअर 200 इंच से बड़े पेज नहीं दिखा सकते)" # mt
 publish.show_bookmarks = "फ़ाइल खुलने पर बुकमार्क दिखाएँ"
 publish.show_passwords = "पासवर्ड दिखाएँ"
 publish.subject = "विषय"

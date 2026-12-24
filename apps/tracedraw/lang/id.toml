@@ -4312,6 +4312,7 @@ publish.printing = "Pencetakan"
 publish.printing_full = "Diizinkan"
 publish.printing_low = "Hanya resolusi rendah"
 publish.printing_no = "Tidak diizinkan"
+publish.reduce_large = "Tulis halaman besar pada 1:{n} (sebagian besar penampil PDF tidak dapat menampilkan halaman di atas 200 inci)" # mt
 publish.show_bookmarks = "Tampilkan penanda saat file dibuka"
 publish.show_passwords = "Tampilkan kata sandi"
 publish.subject = "Subjek"

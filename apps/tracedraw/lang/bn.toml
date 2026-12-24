@@ -4312,6 +4312,7 @@ publish.printing = "প্রিন্টিং"
 publish.printing_full = "অনুমতি আছে"
 publish.printing_low = "শুধু কম রেজোলিউশন"
 publish.printing_no = "অনুমতি নেই"
+publish.reduce_large = "বড় পৃষ্ঠা 1:{n} স্কেলে লিখুন (বেশিরভাগ PDF ভিউয়ার 200 ইঞ্চির বেশি পৃষ্ঠা দেখাতে পারে না)" # mt
 publish.show_bookmarks = "ফাইল খুললে বুকমার্ক দেখান"
 publish.show_passwords = "পাসওয়ার্ড দেখান"
 publish.subject = "বিষয়"

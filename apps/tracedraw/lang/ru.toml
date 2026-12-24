@@ -4312,6 +4312,7 @@ publish.printing = "Печать"
 publish.printing_full = "Разрешена"
 publish.printing_low = "Только низкое разрешение"
 publish.printing_no = "Запрещена"
+publish.reduce_large = "Записывать большие страницы в масштабе 1:{n} (большинство программ просмотра PDF не показывают страницы больше 200 дюймов)" # mt
 publish.show_bookmarks = "Показывать закладки при открытии файла"
 publish.show_passwords = "Показывать пароли"
 publish.subject = "Тема"

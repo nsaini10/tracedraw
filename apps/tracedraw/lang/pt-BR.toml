@@ -4312,6 +4312,7 @@ publish.printing = "Impressão"
 publish.printing_full = "Permitida"
 publish.printing_low = "Só em baixa resolução"
 publish.printing_no = "Não permitida"
+publish.reduce_large = "Gravar páginas grandes em 1:{n} (a maioria dos leitores de PDF não mostra páginas com mais de 200 polegadas)" # mt
 publish.show_bookmarks = "Mostrar os marcadores ao abrir o arquivo"
 publish.show_passwords = "Mostrar senhas"
 publish.subject = "Assunto"

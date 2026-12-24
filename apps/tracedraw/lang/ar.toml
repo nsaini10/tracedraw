@@ -4312,6 +4312,7 @@ publish.printing = "الطباعة"
 publish.printing_full = "مسموح"
 publish.printing_low = "دقة منخفضة فقط"
 publish.printing_no = "غير مسموح"
+publish.reduce_large = "كتابة الصفحات الكبيرة بمقياس 1:{n} (معظم عارضات PDF لا تعرض صفحات أكبر من 200 بوصة)" # mt
 publish.show_bookmarks = "إظهار الإشارات المرجعية عند فتح الملف"
 publish.show_passwords = "إظهار كلمات المرور"
 publish.subject = "الموضوع"

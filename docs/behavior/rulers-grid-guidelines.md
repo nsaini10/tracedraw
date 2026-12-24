@@ -75,12 +75,18 @@ scale is the whole drawing's (#3450,
   Coordinates, Repeat Copies, Corners and Join Curves panels, contour
   offsets, the grid spacing, guideline positions, the ruler origin and the
   symmetry centre, and the labels of new dimension lines.
-- Not through it, as printed: the page size, bleed, page margins and
+- The page bar's width and height go through the scale too, so a hall
+  drawn at 1:10 shows its real size; Document Setup > Page Size and the
+  Page Size dialog keep the printed size.
+- Not through it, as printed: the page itself, bleed, page margins and
   columns of the guideline presets, the baseline grid, outline widths, text
   sizes, paragraph indents, tabs and columns, barcodes and QR codes, nib
   widths (eraser, artistic media) and Banner Hems and Eyelets.
 - The scale is saved with the drawing (`scale_page` and `scale_world` in
   mm with the units they were given in); changing it is an undo step.
+- `.cdr` files keep it, opened and saved, in every version from 7
+  (`drawing_scale::tests` in `crates/cdr`; `cdr-format.md`, the drawing
+  scale row).
 
 ## Document grid
 

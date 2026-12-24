@@ -5,6 +5,16 @@ from, so that anyone can check that the format support was written
 independently. The details of each layout, and whether a file confirmed
 it, live in `docs/cdr-format.md` and in the pages of `docs/behavior/`.
 
+## Drawing scale observation
+
+Format observation, 2026-12-24: four contributor-owned version 17
+drawings set to a scale of 1 metre = 10000 millimetres hold 10.0 (f64) at
+byte 696 of their configuration record, where 1:1 drawings hold 1.0, and
+9 at byte 694, where drawings with a page distance in millimetres hold 2.
+Read with a ZIP reader and a script; the contributor's screenshot of the
+scale's dialog shows the same distances. The drawings are not bundled;
+the tests build their own. Details: `docs/cdr-format.md`.
+
 ## Saved Gaussian blur observation
 
 Format observation, 2026-11-15: a contributor-owned version 27 CDR with

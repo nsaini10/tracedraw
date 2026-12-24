@@ -5533,7 +5533,9 @@ impl<'a> Writer<'a> {
         if !v.redirects() {
             docl.push(chunk(b"pfrd", vec![0; if v.tagged() { 2 } else { 1 }]));
         }
-        docl.push(chunk(b"mcfg", mcfg(v, first.width, first.height)));
+        let mut config = mcfg(v, first.width, first.height);
+        crate::drawing_scale::write(v.0, &mut config, &doc.metadata.rulers);
+        docl.push(chunk(b"mcfg", config));
         if v.redirects() {
             docl.push(chunk(b"pref", pref()));
         }

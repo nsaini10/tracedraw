@@ -4455,6 +4455,7 @@ publish.printing = "In ấn"
 publish.printing_full = "Được phép"
 publish.printing_low = "Chỉ có độ phân giải thấp"
 publish.printing_no = "Không được phép"
+publish.reduce_large = "Ghi trang lớn ở tỷ lệ 1:{n} (hầu hết trình xem PDF không hiển thị được trang lớn hơn 200 inch)" # mt
 publish.show_bookmarks = "Hiển thị dấu trang khi tệp mở ra"
 publish.show_passwords = "Hiển thị mật khẩu"
 publish.subject = "chủ đề"

@@ -4312,6 +4312,7 @@ publish.printing = "列印"
 publish.printing_full = "允許"
 publish.printing_low = "僅限低解析度"
 publish.printing_no = "不允許"
+publish.reduce_large = "以 1:{n} 寫入大頁面（多數 PDF 閱讀器無法顯示超過 200 英吋的頁面）" # mt
 publish.show_bookmarks = "開啟檔案時顯示書籤"
 publish.show_passwords = "顯示密碼"
 publish.subject = "主旨"

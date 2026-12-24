@@ -4327,6 +4327,7 @@ publish.printing = "인쇄"
 publish.printing_full = "허용"
 publish.printing_low = "저해상도만"
 publish.printing_no = "허용 안 함"
+publish.reduce_large = "큰 페이지를 1:{n}로 저장 (대부분의 PDF 뷰어는 200인치가 넘는 페이지를 표시하지 못함)" # mt
 publish.show_bookmarks = "파일을 열 때 책갈피 표시"
 publish.show_passwords = "암호 표시"
 publish.subject = "주제"

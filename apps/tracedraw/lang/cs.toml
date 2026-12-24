@@ -4312,6 +4312,7 @@ publish.printing = "Tisk"
 publish.printing_full = "Povolen"
 publish.printing_low = "Pouze v nízkém rozlišení"
 publish.printing_no = "Nepovolen"
+publish.reduce_large = "Zapsat velké stránky v měřítku 1:{n} (většina prohlížečů PDF nezobrazí stránky nad 200 palců)" # mt
 publish.show_bookmarks = "Při otevření souboru zobrazit záložky"
 publish.show_passwords = "Zobrazit hesla"
 publish.subject = "Předmět"

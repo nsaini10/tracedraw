@@ -4312,6 +4312,7 @@ publish.printing = "印刷"
 publish.printing_full = "許可する"
 publish.printing_low = "低解像度のみ"
 publish.printing_no = "許可しない"
+publish.reduce_large = "大きなページを 1:{n} で書き出す (ほとんどの PDF ビューアーは 200 インチを超えるページを表示できません)" # mt
 publish.show_bookmarks = "ファイルを開いたときにしおりを表示"
 publish.show_passwords = "パスワードを表示"
 publish.subject = "件名"

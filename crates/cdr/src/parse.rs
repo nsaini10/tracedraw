@@ -1290,11 +1290,13 @@ pub(crate) fn parse_document_kept_data(
     // Page size from the document configuration chunk, else A4.
     let mut page_size = Size::new(210.0, 297.0);
     let mut found_mcfg = false;
+    let mut scale = None;
     tree.root.walk(&mut |c, _| {
         if !found_mcfg && c.is(b"mcfg") {
             if let Some(s) = ctx.read_page_size(c) {
                 page_size = s;
                 found_mcfg = true;
+                scale = crate::drawing_scale::read(ctx.v, ctx.data(c));
                 // Version 21: byte 26 is 1 for facing pages (multi-page
                 // files whose objects otherwise land half a page across).
                 // Before 21 the flag is not known: a package whose second
@@ -1311,6 +1313,9 @@ pub(crate) fn parse_document_kept_data(
 
     let mut doc = Document::new("Untitled", page_size);
     doc.pages.clear();
+    if let Some(scale) = scale {
+        scale.apply(&mut doc.metadata.rulers);
+    }
 
     // The symbols the file defines (#2177), in its order, used or not, as
     // its program lists them; instances on the pages name them.

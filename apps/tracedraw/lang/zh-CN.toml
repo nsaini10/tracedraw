@@ -4312,6 +4312,7 @@ publish.printing = "打印"
 publish.printing_full = "允许"
 publish.printing_low = "仅低分辨率"
 publish.printing_no = "不允许"
+publish.reduce_large = "以 1:{n} 写入大页面（多数 PDF 阅读器无法显示超过 200 英寸的页面）" # mt
 publish.show_bookmarks = "打开文件时显示书签"
 publish.show_passwords = "显示密码"
 publish.subject = "主题"

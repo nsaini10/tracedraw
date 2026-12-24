@@ -4312,6 +4312,7 @@ publish.printing = "Yazdırma"
 publish.printing_full = "İzin verildi"
 publish.printing_low = "Yalnızca düşük çözünürlük"
 publish.printing_no = "İzin verilmedi"
+publish.reduce_large = "Büyük sayfaları 1:{n} ölçeğinde yaz (çoğu PDF görüntüleyici 200 inçten büyük sayfaları gösteremez)" # mt
 publish.show_bookmarks = "Dosya açıldığında yer imlerini göster"
 publish.show_passwords = "Parolaları göster"
 publish.subject = "Konu"

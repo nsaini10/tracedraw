@@ -4312,6 +4312,7 @@ publish.printing = "Drukowanie"
 publish.printing_full = "Dozwolone"
 publish.printing_low = "Tylko w niskiej rozdzielczości"
 publish.printing_no = "Niedozwolone"
+publish.reduce_large = "Zapisuj duże strony w skali 1:{n} (większość przeglądarek PDF nie pokazuje stron powyżej 200 cali)" # mt
 publish.show_bookmarks = "Pokaż zakładki po otwarciu pliku"
 publish.show_passwords = "Pokaż hasła"
 publish.subject = "Temat"
