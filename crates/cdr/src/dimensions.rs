@@ -33,36 +33,43 @@ pub(crate) struct Record {
     b: Point,
     line_a: Point,
     line_b: Point,
+    text: Point,
 }
 
 impl Record {
-    /// The record of argument 3000 (`arg`), in mm. Each measured point
-    /// comes after the four numbers 1, 5, 12 and 1; after the second come
-    /// both again, the ends of the line and the label's middle.
+    /// The record of argument 3000 (`arg`), in mm. What each end is
+    /// attached to comes first and takes more room for an end snapped to
+    /// an object; the record always ends with the two measured points, the
+    /// ends of the line and the label's middle.
     pub(crate) fn read(arg: &[u8]) -> Option<Record> {
-        const MARK: [u8; 16] = [1, 0, 0, 0, 5, 0, 0, 0, 12, 0, 0, 0, 1, 0, 0, 0];
-        const LEN: usize = 16 + 8 + 16 + 6 * 8;
-        let start = arg.windows(MARK.len()).position(|w| w == MARK)?;
-        let r = arg.get(start..start.checked_add(LEN)?)?;
-        if r.get(24..40)? != MARK {
+        const POINTS: usize = 5 * 8;
+        // The shortest record seen is 168 bytes, both ends free or not.
+        if arg.len() < 128 || !arg.starts_with(&[1, 0, 1, 0]) {
             return None;
         }
-        let point = |at: usize| -> Option<Point> {
+        let r = arg.get(arg.len() - POINTS..)?;
+        let point = |i: usize| -> Option<Point> {
             let c = |at: usize| -> Option<f64> {
                 let b: [u8; 4] = r.get(at..at + 4)?.try_into().ok()?;
                 Some(f64::from(i32::from_le_bytes(b)) * UNIT_MM)
             };
-            Some(Point::new(c(at)?, c(at + 4)?))
+            Some(Point::new(c(i * 8)?, c(i * 8 + 4)?))
         };
-        let (a, b) = (point(16)?, point(40)?);
-        let (a_again, b_again) = (point(48)?, point(56)?);
-        let (line_a, line_b) = (point(64)?, point(72)?);
-        let same = (a - a_again).hypot() < 1e-3 && (b - b_again).hypot() < 1e-3;
-        (same && (line_b - line_a).hypot() > 1e-3).then_some(Record {
+        let (a, b, line_a, line_b, text) = (point(0)?, point(1)?, point(2)?, point(3)?, point(4)?);
+        let length = (line_b - line_a).hypot();
+        if length < 1e-3 {
+            return None;
+        }
+        // Each end of the line stands square off its measured point: so of
+        // horizontal, vertical and slanted dimensions, and of little else.
+        let dir = (line_b - line_a) / length;
+        let square = |p: Point, on: Point| (p - on).dot(dir).abs() < 0.01 + length * 1e-4;
+        (square(a, line_a) && square(b, line_b)).then_some(Record {
             a,
             b,
             line_a,
             line_b,
+            text,
         })
     }
 
@@ -72,6 +79,7 @@ impl Record {
             b: t * self.b,
             line_a: t * self.line_a,
             line_b: t * self.line_b,
+            text: t * self.text,
         }
     }
 
@@ -94,7 +102,7 @@ impl Record {
         near(self.line_a) && near(self.line_b)
     }
 
-    /// How far the middle of the text `s` is from the middle of the line;
+    /// How far the middle of the text `s` is from where the label stands;
     /// `None` when it is too far to be this dimension's label.
     pub(crate) fn label_distance(&self, s: &Shape) -> Option<f64> {
         let ShapeKind::Text {
@@ -110,7 +118,7 @@ impl Record {
             return None;
         }
         let reach = bb.width().hypot(bb.height()) + 1.0;
-        let d = (bb.center() - self.middle()).hypot();
+        let d = (bb.center() - self.text).hypot();
         (d < reach).then_some(d)
     }
 }
@@ -569,6 +577,45 @@ mod tests {
         assert_eq!(reading("5'\"", 750.0), None);
     }
 
+    /// Ends snapped to objects hold more before the points; a slanted
+    /// dimension lying on its points has no extension lines.
+    #[test]
+    fn snapped_and_slanted_dimensions_are_read() {
+        let (a, b) = ((10.0, 20.0), (40.0, 60.0));
+        let mut snapped = vec![1u8, 0, 1, 0];
+        snapped.resize(168, 28);
+        for p in [a, b, a, b, (25.0, 40.0)] {
+            for v in [p.0, p.1] {
+                let v: f64 = v / UNIT_MM;
+                snapped.extend_from_slice(&(v.round() as i32).to_le_bytes());
+            }
+        }
+        let r = Record::read(&snapped).expect("a record");
+        let mut ids = IdSource::default();
+        let lines = vec![
+            line(&mut ids, a, (22.0, 36.0)),
+            line(&mut ids, (28.0, 44.0), b),
+        ];
+        assert!(r.drawn_by(&lines));
+        let mut label = Shape::new(
+            ids.shape(),
+            ShapeKind::Text {
+                spans: vec![TextSpan::new("50 mm", "Arial", 12.0)],
+                origin: Point::ZERO,
+                frame: None,
+                align: Default::default(),
+                para: Default::default(),
+                on_path: None,
+            },
+        );
+        label.transform = Affine::translate((25.0, 40.0)) * Affine::rotate(0.927_295_218);
+        let g = group(&r, &lines, label, 1.0, &mut ids).expect("a dimension");
+        let d: serde_json::Value = serde_json::from_str(&g.data[0].1).expect("json");
+        assert_eq!(d["measure"]["b"], json!({"x": 40.0, "y": 60.0}));
+        assert_eq!(d["style"]["horizontal_text"], false);
+        assert_eq!(d["text"], serde_json::Value::Null);
+    }
+
     #[test]
     fn damaged_records_are_left_out() {
         let full = record_bytes([(0.0, 0.0); 7]);
@@ -583,8 +630,19 @@ mod tests {
             (5.0, 5.0),
         ]);
         assert!(Record::read(&good).is_some());
-        for n in 0..good.len() - 8 {
+        for n in 0..128 {
             assert_eq!(Record::read(&good[..n]), None, "{n}");
         }
+        // Points that no dimension's line stands square off.
+        let askew = record_bytes([
+            (0.0, 0.0),
+            (10.0, 0.0),
+            (3.0, 0.0),
+            (10.0, 0.0),
+            (0.0, 5.0),
+            (10.0, 5.0),
+            (5.0, 5.0),
+        ]);
+        assert_eq!(Record::read(&askew), None);
     }
 }
