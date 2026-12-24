@@ -4724,6 +4724,7 @@ status.save_failed = "ການບັນທຶກຫຼົ້ມເຫຼວ: {e
 status.fit_page_nothing = "ບໍ່ມີຫຍັງໃຫ້ປັບໜ້າເຈ້ຍໃຫ້ພໍດີ"
 status.join_lines_unlike = "ເສັ້ນຕ້ອງມີການໝູນ ແລະ ຂະໜາດຄືກັນ, ແລະ ຢູ່ໃນກຸ່ມດຽວກັນ"
 status.saved = "ບັນທຶກແລ້ວ {p}"
+status.kept_original = "ໄຟລ໌ຕົ້ນສະບັບຖືກເກັບໄວ້ເປັນ {p}." # mt
 status.saving = "ກຳລັງບັນທຶກ {p}…" # mt
 status.saved_selection = "ບັນທຶກສິ່ງທີ່ເລືອກໄປທີ່ {p} ແລ້ວ" # mt
 status.saved_mesh_as_colour = "ການຕື່ມສີແບບຕາໜ່າງ {n} ອັນຖືກບັນທຶກລົງໃນໄຟລ໌ .cdr ເປັນສີດຽວແຕ່ລະອັນ: ໄຟລ໌ .cdr ທີ່ບັນທຶກໂດຍ TraceDraw ຍັງບໍ່ຮອງຮັບການຕື່ມສີແບບຕາໜ່າງ." # mt

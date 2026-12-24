@@ -11979,8 +11979,63 @@ impl App {
                 self.save_to_with(path, progress);
                 return;
             }
+            // A drawing opened from a `.cdr` file goes back to that file in
+            // its own version; the file another program wrote is kept
+            // beside it (`keep_original_cdr`).
+            if let Some(path) = self.opened_cdr_file() {
+                self.save_to_with(path, progress);
+                return;
+            }
         }
         self.save_as_dialog();
+    }
+
+    /// The `.cdr` file the drawing was opened from, when Save writes it
+    /// again: one of a version TraceDraw saves in that is still there.
+    fn opened_cdr_file(&self) -> Option<PathBuf> {
+        let path = crate::files::plain_path(self.opened_from.as_deref()?);
+        (self.cdr_version.is_some()
+            && self.cdr_unsaved_version.is_none()
+            && is_cdr_path(&path)
+            && !crate::files::is_document_path(&path)
+            && crate::files::exists(&path))
+        .then_some(path)
+    }
+
+    /// The first save over the `.cdr` file the drawing was opened from
+    /// keeps that file as `<name>_original.cdr` (`_original_2` and so on
+    /// when there is one), unless TraceDraw wrote it: what a `.cdr` file
+    /// saved here does not hold yet is still in it. The copy's path.
+    fn keep_original_cdr(&self, path: &std::path::Path) -> Result<Option<PathBuf>, String> {
+        let first = self
+            .opened_from
+            .as_deref()
+            .is_some_and(|from| crate::files::same_path(from, &crate::files::canonical(path)));
+        if !first || crate::files::WEB || !crate::files::exists(path) {
+            return Ok(None);
+        }
+        // The names of a package's members stand in it as they are.
+        const OWN: &[u8] = b"tracedraw/";
+        let bytes = crate::files::read(path).map_err(|e| e.to_string())?;
+        if bytes.windows(OWN.len()).any(|w| w == OWN) {
+            return Ok(None);
+        }
+        let stem = path
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let copy = (1..10_000)
+            .map(|n| match n {
+                1 => format!("{stem}_original.cdr"),
+                n => format!("{stem}_original_{n}.cdr"),
+            })
+            .map(|name| path.with_file_name(name))
+            .find(|p| !crate::files::exists(p));
+        let Some(copy) = copy else {
+            return Ok(None);
+        };
+        crate::files::write(&copy, bytes).map_err(|e| e.to_string())?;
+        Ok(Some(copy))
     }
 
     /// Save As for a drawing opened from a `.cdr` version TraceDraw does
@@ -12130,10 +12185,26 @@ impl App {
             .map_err(|e| e.to_string());
             return self.saved_to(path, result);
         };
+        // Without its copy the file is not written over.
+        let original = match self.keep_original_cdr(&path) {
+            Ok(copy) => copy,
+            Err(e) => return self.saved_to(path, Err(e)),
+        };
         self.backup_before_save(&path);
         let result = bytes.and_then(|b| crate::files::write(&path, b).map_err(|e| e.to_string()));
         let saved = result.is_ok();
         self.saved_to(path, result);
+        if let Some(copy) = original.filter(|_| saved) {
+            let name = copy
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default();
+            self.status = format!(
+                "{} {}",
+                self.status,
+                crate::i18n::trf("status.kept_original", &[("p", &name)])
+            );
+        }
         if saved && meshes > 0 {
             self.status = format!(
                 "{} {}",

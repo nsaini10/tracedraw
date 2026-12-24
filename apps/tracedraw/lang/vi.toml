@@ -4857,6 +4857,7 @@ status.save_failed = "Lưu không thành công: {e}"
 status.fit_page_nothing = "Không có gì phù hợp với trang này"
 status.join_lines_unlike = "Các đường phải được xoay và có kích thước giống nhau, trong cùng một nhóm"
 status.saved = "Đã lưu {p}"
+status.kept_original = "Bản gốc được giữ lại với tên {p}." # mt
 status.saving = "Đang lưu {p}…" # mt
 status.saved_selection = "Đã lưu lựa chọn vào {p}"
 status.saved_mesh_as_colour = "{n} (các) phần tô lưới được đưa vào tệp .cdr dưới dạng mỗi màu một màu: các tệp .cdr được lưu bởi TraceDraw chưa chứa các phần tô lưới."

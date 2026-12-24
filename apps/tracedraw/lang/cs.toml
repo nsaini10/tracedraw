@@ -4714,6 +4714,7 @@ status.save_failed = "Uložení se nezdařilo: {e}"
 status.fit_page_nothing = "Není čemu stránku přizpůsobit" # mt
 status.join_lines_unlike = "Čáry musí být stejně otočené a stejně velké, ve stejné skupině" # mt
 status.saved = "Uloženo: {p}"
+status.kept_original = "Originál zůstal zachován jako {p}." # mt
 status.saving = "Ukládání {p}…" # mt
 status.saved_selection = "Výběr uložen do {p}" # mt
 status.saved_mesh_as_colour = "{n} výplní sítí šlo do souboru .cdr jako jedna barva: soubory .cdr uložené v TraceDraw zatím výplně sítí neobsahují." # mt

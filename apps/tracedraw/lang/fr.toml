@@ -4714,6 +4714,7 @@ status.save_failed = "Échec de l'enregistrement : {e}"
 status.fit_page_nothing = "Rien à quoi ajuster la page" # mt
 status.join_lines_unlike = "Les lignes doivent avoir la même rotation et la même échelle, dans le même groupe" # mt
 status.saved = "Enregistré : {p}"
+status.kept_original = "L'original est conservé sous {p}." # mt
 status.saving = "Enregistrement de {p}…" # mt
 status.saved_selection = "Sélection enregistrée dans {p}" # mt
 status.saved_mesh_as_colour = "{n} remplissage(s) de maillage enregistré(s) dans le fichier .cdr avec une seule couleur chacun : les fichiers .cdr enregistrés par TraceDraw ne contiennent pas encore de remplissages de maillage." # mt

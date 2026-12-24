@@ -4714,6 +4714,7 @@ status.save_failed = "Salvataggio non riuscito: {e}"
 status.fit_page_nothing = "Niente a cui adattare la pagina" # mt
 status.join_lines_unlike = "Le linee devono avere la stessa rotazione e dimensione, nello stesso gruppo" # mt
 status.saved = "Salvato {p}"
+status.kept_original = "L'originale è conservato come {p}." # mt
 status.saving = "Salvataggio di {p}…" # mt
 status.saved_selection = "Selezione salvata in {p}" # mt
 status.saved_mesh_as_colour = "{n} riempimenti a maglia sono finiti nel file .cdr come un solo colore ciascuno: i file .cdr salvati da TraceDraw non contengono ancora riempimenti a maglia." # mt

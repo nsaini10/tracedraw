@@ -4714,6 +4714,7 @@ status.save_failed = "Zapisywanie nie powiodło się: {e}"
 status.fit_page_nothing = "Nie ma do czego dopasować strony" # mt
 status.join_lines_unlike = "Linie muszą być tak samo obrócone i mieć ten sam rozmiar, w tej samej grupie" # mt
 status.saved = "Zapisano {p}"
+status.kept_original = "Oryginał zachowano jako {p}." # mt
 status.saving = "Zapisywanie {p}…" # mt
 status.saved_selection = "Zapisano zaznaczenie w {p}" # mt
 status.saved_mesh_as_colour = "{n} wypełnień siatką trafiło do pliku .cdr jako jeden kolor każde: pliki .cdr zapisywane przez TraceDraw nie zawierają jeszcze wypełnień siatką." # mt

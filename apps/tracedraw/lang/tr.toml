@@ -4714,6 +4714,7 @@ status.save_failed = "Kaydetme başarısız oldu: {e}"
 status.fit_page_nothing = "Sayfanın sığdırılacağı bir şey yok" # mt
 status.join_lines_unlike = "Çizgiler aynı grupta, aynı şekilde döndürülmüş ve boyutlandırılmış olmalıdır" # mt
 status.saved = "Kaydedildi: {p}"
+status.kept_original = "Özgün dosya {p} olarak saklandı." # mt
 status.saving = "{p} kaydediliyor…" # mt
 status.saved_selection = "Seçim {p} konumuna kaydedildi" # mt
 status.saved_mesh_as_colour = "{n} ağ dolgusu .cdr dosyasına her biri tek renk olarak gitti: TraceDraw'un kaydettiği .cdr dosyaları henüz ağ dolgusu içermiyor." # mt

@@ -4714,6 +4714,7 @@ status.save_failed = "Не удалось сохранить: {e}"
 status.fit_page_nothing = "Не к чему подгонять страницу" # mt
 status.join_lines_unlike = "Линии должны быть одинаково повёрнуты и одного размера, в одной группе" # mt
 status.saved = "Сохранено: {p}"
+status.kept_original = "Исходный файл сохранён как {p}." # mt
 status.saving = "Сохранение {p}…" # mt
 status.saved_selection = "Выделение сохранено в {p}" # mt
 status.saved_mesh_as_colour = "{n} сетчатых заливок записано в файл .cdr одним цветом каждая: файлы .cdr, сохранённые TraceDraw, пока не содержат сетчатых заливок." # mt

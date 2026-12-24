@@ -4714,6 +4714,7 @@ status.save_failed = "儲存失敗：{e}"
 status.fit_page_nothing = "沒有可符合的物件" # mt
 status.join_lines_unlike = "線條必須以相同方式旋轉並設定相同大小，且位於同一群組中" # mt
 status.saved = "已儲存 {p}"
+status.kept_original = "原始檔案已保留為 {p}。" # mt
 status.saving = "正在儲存 {p}…" # mt
 status.saved_selection = "已將選取內容儲存至 {p}" # mt
 status.saved_mesh_as_colour = "{n} 個網格填色已各以單一顏色存入 .cdr 檔案：TraceDraw 儲存的 .cdr 檔案尚不支援網格填色。" # mt

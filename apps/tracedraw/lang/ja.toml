@@ -4714,6 +4714,7 @@ status.save_failed = "保存に失敗しました: {e}"
 status.fit_page_nothing = "ページを合わせる対象がありません" # mt
 status.join_lines_unlike = "線は同じグループ内で、同じ向きと同じサイズである必要があります" # mt
 status.saved = "保存しました: {p}"
+status.kept_original = "元のファイルは {p} として残しました。" # mt
 status.saving = "{p} を保存中…" # mt
 status.saved_selection = "選択範囲を {p} に保存しました" # mt
 status.saved_mesh_as_colour = "{n} 個のメッシュ塗りつぶしは .cdr ファイルにそれぞれ単色で保存されました。TraceDraw が保存する .cdr ファイルはまだメッシュ塗りつぶしを保持しません。" # mt

@@ -2474,7 +2474,7 @@ mod tests {
         // Another dialog went somewhere else since.
         app.settings.last_dir = Some(other.clone());
         app.engine.mark_unsaved();
-        app.save(false);
+        app.save(true);
         let st = state(&mut app);
         assert!(
             files::same_path(&files::canonical(&st.dir), &files::canonical(&work)),
@@ -2522,8 +2522,8 @@ mod tests {
     fn a_drawing_opened_from_a_cdr_file_keeps_its_version() {
         let dir = temp_dir("save-as-keep");
         let doc = drawing().engine.document().clone();
-        // A version TraceDraw saves in is kept: Save asks where (an opened
-        // .cdr is never overwritten without Save As) and offers it.
+        // A version TraceDraw saves in is kept: Save writes the file again
+        // in it without asking, and Save As offers it.
         let kept = dir.join("kept.cdr");
         std::fs::write(
             &kept,
@@ -2536,7 +2536,12 @@ mod tests {
         assert_eq!(app.cdr_unsaved_version, None);
         app.engine.mark_unsaved();
         app.save(false);
-        assert!(state(&mut app).cdr);
+        assert!(matches!(app.dialog, Dialog::None));
+        assert_eq!(version_of(&kept), Some(21));
+        assert!(app.file.is_some() && !app.engine.is_dirty());
+        app.save_as_dialog();
+        let st = state(&mut app);
+        assert!(st.cdr && st.version == 21, "{st:?}");
         app.dialog = Dialog::None;
         // Versions 7 to 13 are saved like the others: a version 9 drawing
         // keeps its version and Save As offers it.
@@ -2577,6 +2582,31 @@ mod tests {
         assert_eq!(version_label(14), plain(14));
         assert_eq!(version_label(13), plain(13));
         assert_eq!(version_label(7), plain(7));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Save over a `.cdr` another program wrote keeps that file beside it,
+    /// once: not again on the next save, and not for a file TraceDraw
+    /// wrote.
+    #[test]
+    fn save_over_an_opened_cdr_keeps_the_original() {
+        let dir = temp_dir("save-keeps-original");
+        let doc = drawing().engine.document().clone();
+        let path = dir.join("hall.cdr");
+        // Version 9 has no package, so nothing in it says who wrote it.
+        let bytes = tracedraw_cdr::write::document_to_cdr_version(&doc, 9);
+        std::fs::write(&path, &bytes).expect("written");
+        let mut app = App::headless();
+        app.open_path(path.clone());
+        for _ in 0..2 {
+            app.engine.mark_unsaved();
+            app.save(false);
+            assert!(matches!(app.dialog, Dialog::None));
+        }
+        let copy = dir.join("hall_original.cdr");
+        assert_eq!(std::fs::read(&copy).expect("kept"), bytes);
+        assert!(!dir.join("hall_original_2.cdr").exists());
+        assert_eq!(version_of(&path), Some(9));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

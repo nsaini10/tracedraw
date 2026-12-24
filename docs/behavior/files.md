@@ -1,9 +1,19 @@
 # Saving files
 
 File > Save (Ctrl+S) writes the drawing back to its file. A drawing that
-has none (new, or opened from a format TraceDraw only reads or converts,
-`.cdr` included), and File > Save As (Ctrl+Shift+S), open the Save
-Drawing dialog.
+has none (new, or opened from a format TraceDraw only reads or
+converts), and File > Save As (Ctrl+Shift+S), open the Save Drawing
+dialog.
+
+A drawing opened from a `.cdr` file is written back to that file in its
+own version, without asking. The first time, the file as it was is kept
+beside it as `<name>_original.cdr` (`_original_2` and so on when there is
+one) unless TraceDraw wrote it, as a `.cdr` file saved here does not hold
+everything one of another program can; the status line names the copy, and
+without it the file is not written over
+(`ui::save_as::tests::save_over_an_opened_cdr_keeps_the_original`). A file
+that was not read whole still asks before it is replaced. In the browser
+Save opens the dialog, as every save there is a download.
 
 A save never loses the file it replaces (`files::replace_with`): the new
 file is written whole under a `.part` name beside it first, and only
@@ -246,7 +256,7 @@ says it is open in TraceDraw. Save writes the file in place, so it goes
 on as before, and other programs still read the file (the thumbnail in
 the Explorer, a backup, a second TraceDraw window). The hold ends when
 the drawing is closed or saved under another name, and when TraceDraw
-ends. A drawing opened from a file it does not save to (a `.cdr`, an
+ends. A drawing opened from a file it does not save to (an
 SVG, a PDF) holds that file until it is saved under a name of its own.
 A drawing never saved and one opened from a template hold nothing. A
 file that cannot be opened for the hold (it is gone, or its folder went
@@ -306,8 +316,8 @@ another name.
 - An empty name, a bare extension and a missing folder save nothing and
   say why; typed extensions become the type's
   (`ui::save_as::tests::names_and_folders_are_checked`).
-- A version 21 file opened: Ctrl+S opens Save As (an opened `.cdr` is
-  never overwritten in place), and once saved Ctrl+S writes it again; a
+- A version 21 file opened: Ctrl+S writes it again in version 21 without
+  asking, and Save As offers that version; a
   version 9 file opened says Save writes version 14, Ctrl+S writes
   nothing and asks for a version, Save As opens on 14 and saves version
   14, after which Ctrl+S saves without asking; versions 3 and 99 are

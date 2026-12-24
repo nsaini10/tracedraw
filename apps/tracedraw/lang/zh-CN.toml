@@ -4714,6 +4714,7 @@ status.save_failed = "保存失败：{e}"
 status.fit_page_nothing = "没有可适应的对象" # mt
 status.join_lines_unlike = "这些线条必须方向和尺寸相同，并位于同一群组中" # mt
 status.saved = "已保存 {p}"
+status.kept_original = "原文件已保留为 {p}。" # mt
 status.saving = "正在保存 {p}…" # mt
 status.saved_selection = "已将选定内容保存到 {p}" # mt
 status.saved_mesh_as_colour = "{n} 个网格填充已各以单一颜色存入 .cdr 文件：TraceDraw 保存的 .cdr 文件尚不支持网格填充。" # mt

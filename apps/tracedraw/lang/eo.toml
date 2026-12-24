@@ -4790,6 +4790,7 @@ status.save_failed = "Konservo malsukcesis: {e}" # mt
 status.fit_page_nothing = "Nenio por adapti la paĝon" # mt
 status.join_lines_unlike = "La linioj devas havi la saman rotacion kaj skalon, en la sama grupo" # mt
 status.saved = "Konservita en {p}" # mt
+status.kept_original = "La originalo restas kiel {p}." # mt
 status.saving = "Konservado de {p}…" # mt
 status.saved_selection = "Konservis la elekton al {p}" # mt
 status.saved_mesh_as_colour = "{n} maŝplenigo(j) estis konservitaj en la .cdr-dosiero po unu koloro: .cdr-dosieroj konservitaj per TraceDraw ankoraŭ ne konservas maŝplenigojn." # mt

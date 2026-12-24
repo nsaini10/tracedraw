@@ -4732,6 +4732,7 @@ status.save_failed = "저장 실패: {e}"
 status.fit_page_nothing = "페이지를 맞출 대상이 없습니다"
 status.join_lines_unlike = "선은 같은 그룹에서 같은 방향과 크기여야 합니다"
 status.saved = "{p}을(를) 저장했습니다"
+status.kept_original = "원본은 {p}(으)로 보관되었습니다." # mt
 status.saving = "{p} 저장 중..."
 status.saved_selection = "선택 영역을 {p}에 저장했습니다"
 status.saved_mesh_as_colour = "메시 채우기 {n}개가 각각 단일 색상으로 .cdr 파일에 저장되었습니다. TraceDraw에서 저장한 .cdr 파일은 아직 메시 채우기를 지원하지 않습니다."

@@ -4714,6 +4714,7 @@ status.save_failed = "Gagal menyimpan: {e}"
 status.fit_page_nothing = "Tidak ada yang bisa disesuaikan" # mt
 status.join_lines_unlike = "Garis-garis harus diputar dan berukuran sama, dalam grup yang sama" # mt
 status.saved = "Disimpan {p}"
+status.kept_original = "Berkas asli disimpan sebagai {p}." # mt
 status.saving = "Menyimpan {p}…" # mt
 status.saved_selection = "Pilihan disimpan ke {p}" # mt
 status.saved_mesh_as_colour = "{n} isian jaring masuk ke berkas .cdr sebagai satu warna masing-masing: berkas .cdr yang disimpan TraceDraw belum memuat isian jaring." # mt

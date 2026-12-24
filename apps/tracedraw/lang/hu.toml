@@ -4665,6 +4665,7 @@ status.save_failed = "Mentés sikertelen: {e}"
 status.fit_page_nothing = "Nincs mihez igazítani az oldalt"
 status.join_lines_unlike = "A vonalaknak azonos elforgatásúnak és méretűnek kell lenniük, ugyanabban a csoportban"
 status.saved = "Elmentve: {p}"
+status.kept_original = "Az eredeti megmaradt {p} néven." # mt
 status.saving = "{p} mentése..."
 status.saved_selection = "Kijelölés elmentve ide: {p}"
 status.saved_mesh_as_colour = "{n} hálókitöltés egyszínűként került a .cdr fájlba: a TraceDraw által mentett .cdr fájlok még nem tárolnak hálókitöltéseket."

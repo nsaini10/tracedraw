@@ -4213,6 +4213,7 @@ status.save_failed = "Не вдалося зберегти: {e}" # mt
 status.fit_page_nothing = "Немає об'єктів для підбору розміру сторінки" # mt
 status.join_lines_unlike = "Рядки мають мати однаковий поворот і розмір та належати до однієї групи" # mt
 status.saved = "Збережено: {p}" # mt
+status.kept_original = "Початковий файл збережено як {p}." # mt
 status.saved_selection = "Вибрані об'єкти збережено в {p}" # mt
 status.saved_mesh_as_colour = "{n} mesh fill(s) went into the .cdr file as one colour each: .cdr files saved by TraceDraw do not hold mesh fills yet." # review
 status.saved_fitted_text_as_curves = "{n} text(s) on a path went into the .cdr file as curves: .cdr files saved by TraceDraw do not keep text on a path editable yet." # review

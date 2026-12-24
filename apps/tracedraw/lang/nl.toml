@@ -4714,6 +4714,7 @@ status.save_failed = "Opslaan mislukt: {e}"
 status.fit_page_nothing = "Niets om de pagina aan aan te passen" # mt
 status.join_lines_unlike = "De lijnen moeten gelijk gedraaid en even groot zijn, in dezelfde groep" # mt
 status.saved = "{p} opgeslagen"
+status.kept_original = "Het origineel is bewaard als {p}." # mt
 status.saving = "{p} wordt opgeslagen…" # mt
 status.saved_selection = "Selectie opgeslagen in {p}" # mt
 status.saved_mesh_as_colour = "{n} meshvulling(en) zijn elk als één kleur in het .cdr-bestand gezet: .cdr-bestanden die TraceDraw opslaat bevatten nog geen meshvullingen." # mt

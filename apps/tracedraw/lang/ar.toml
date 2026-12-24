@@ -4714,6 +4714,7 @@ status.save_failed = "فشل الحفظ: {e}"
 status.fit_page_nothing = "لا شيء لملاءمة الصفحة معه" # mt
 status.join_lines_unlike = "يجب أن تكون الأسطر بالدوران والحجم نفسيهما، وفي المجموعة نفسها" # mt
 status.saved = "تم الحفظ {p}"
+status.kept_original = "تم الاحتفاظ بالملف الأصلي باسم {p}." # mt
 status.saving = "جارٍ حفظ {p}…" # mt
 status.saved_selection = "تم حفظ التحديد في {p}" # mt
 status.saved_mesh_as_colour = "حُفظت {n} من تعبئات الشبكة في ملف .cdr بلون واحد لكل منها: ملفات .cdr التي يحفظها TraceDraw لا تحمل تعبئات الشبكة بعد." # mt

@@ -4714,6 +4714,7 @@ status.save_failed = "সংরক্ষণ ব্যর্থ: {e}"
 status.fit_page_nothing = "পৃষ্ঠা মেলানোর কিছু নেই" # mt
 status.join_lines_unlike = "লাইনগুলো একই গ্রুপে, একইভাবে ঘোরানো ও একই আকারের হতে হবে" # mt
 status.saved = "সংরক্ষিত {p}"
+status.kept_original = "মূল ফাইলটি {p} নামে রাখা হয়েছে।" # mt
 status.saving = "{p} সংরক্ষণ করা হচ্ছে…" # mt
 status.saved_selection = "নির্বাচন {p}-এ সংরক্ষিত হয়েছে" # mt
 status.saved_mesh_as_colour = "{n}টি মেশ ফিল .cdr ফাইলে প্রতিটি একটি রঙ হিসেবে গেছে: TraceDraw-এর সংরক্ষিত .cdr ফাইলে এখনও মেশ ফিল থাকে না।" # mt
